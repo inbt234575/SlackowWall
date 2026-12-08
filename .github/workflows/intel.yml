@@ -1,0 +1,19 @@
+name: Build Intel
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project SlackowWall.xcodeproj -scheme SlackowWall \
+            -configuration Release -arch x86_64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO build \
+            CONFIGURATION_BUILD_DIR=$PWD/out
+      - name: Zip
+        run: ditto -c -k --keepParent out/SlackowWall.app SlackowWall-intel.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlackowWall-intel
+          path: SlackowWall-intel.zip
